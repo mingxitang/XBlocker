@@ -43,6 +43,8 @@ object DiagnosticReport {
             put("syncError", state.syncError.take(2000))
             put("enabled", state.settings.enabled)
             put("onlyReplies", state.settings.onlyReplies)
+            put("autoExpandSpam", state.settings.autoExpandSpam)
+            put("takeOverMediaDownloads", state.settings.takeOverMediaDownloads)
             put("blockKeywordTweets", state.settings.blockKeywordTweets)
             put("checkNames", state.settings.checkNames)
             put("blockPromoted", state.settings.blockPromoted)

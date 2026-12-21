@@ -228,6 +228,10 @@
     <string name="theme_colors_and_interface_effects">"主题、颜色与界面效果"</string>
     <string name="block_keyword_tweets">"屏蔽包含关键词的推文"</string>
     <string name="block_keyword_tweets_summary">"默认关闭。开启后，即使仅过滤回复，词库也会匹配普通推文正文及链接，白名单仍生效。"</string>
+    <string name="auto_expand_spam">自动展开可能的垃圾信息</string>
+    <string name="auto_expand_spam_summary">浏览评论区时自动加载 X 折叠的疑似垃圾回复，仍按屏蔽规则过滤。</string>
+    <string name="take_over_media_downloads">接管媒体下载</string>
+    <string name="take_over_media_downloads_summary">使用 XBlocker 下载图片、视频和个人主页媒体。关闭后重新打开菜单即可使用 X 原有选项。</string>
     <string name="filter_replies_only">"仅过滤回复"</string>
     <string name="when_off_also_checks_home_and_search">"关闭后也检查首页和搜索；下方开关可单独扩展正文匹配范围。"</string>
     <string name="check_display_names_and_usernames">"检查昵称和用户名"</string>

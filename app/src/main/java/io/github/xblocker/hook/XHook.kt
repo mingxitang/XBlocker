@@ -113,7 +113,10 @@ class XHook : IXposedHookLoadPackage {
         private var hooks = 0
         private var adapter = ""
         private var scanReport: DexKitScanReport? = null
-        private var mediaDownload: MediaDownloadHook? = null
+        @Volatile private var expandSpam = false
+        @Volatile private var takeOverDownloads = false
+        private val mediaStarted = java.util.concurrent.atomic.AtomicBoolean()
+        @Volatile private var mediaDownload: MediaDownloadHook? = null
         private var sspAds: SspAdHook? = null
         private val sspSlotLedger = SspSlotLedger()
         private val sspBlocked = AtomicLong()
@@ -149,9 +152,7 @@ class XHook : IXposedHookLoadPackage {
                     }
             }.also { sspAds = it }.install() }
                 .onFailure { XposedBridge.log("XBlocker.SSP: initialization skipped: ${it.javaClass.simpleName}") }
-            Thread({ runCatching { MediaDownloadHook(context, loader).also { mediaDownload = it }.install() }
-                .onFailure { XposedBridge.log("XBlocker.Media: initialization skipped: ${it.javaClass.simpleName}") }
-            }, "XBlocker-media-scan").apply { isDaemon = true }.start()
+            SpamReplyHook.install(loader) { expandSpam }
             // Whether X currently shows any activity; drives fluid-cloud capsule visibility.
             // Cross-activity transitions debounce out: the delayed report always reads the
             // live counter, and only the newest boundary schedules a report.
@@ -314,7 +315,7 @@ class XHook : IXposedHookLoadPackage {
                     .put("moduleVersion", BuildConfig.VERSION_NAME).put("moduleCode", BuildConfig.VERSION_CODE)
                     .put("loadingMode", if (BuildConfig.FPA_COMPAT) "fpa-embedded" else "lsposed")
                     .put("scanReport", scanReport?.toJson())
-                    .put("mediaDownload", mediaDownload?.status ?: "unavailable")
+                    .put("mediaDownload", if (takeOverDownloads) mediaDownload?.status ?: "scanning" else "disabled")
                     .put("mediaScan", mediaDownload?.scanReport)
                     .put("sspAds", sspAds?.status ?: "scanning").put("sspScan", sspAds?.scanReport)
                     .put("sspPolicyCalls", sspAds?.policyCalls?.get() ?: 0)
@@ -358,6 +359,13 @@ class XHook : IXposedHookLoadPackage {
             }
         }
 
+        private fun startMediaOnce() {
+            if (!mediaStarted.compareAndSet(false, true)) return
+            Thread({ runCatching { MediaDownloadHook(context, loader) { takeOverDownloads }.also { mediaDownload = it }.install() }
+                .onFailure { XposedBridge.log("XBlocker.Media: initialization skipped: ${it.javaClass.simpleName}") }
+            }, "XBlocker-media-scan").apply { isDaemon = true }.start()
+        }
+
         private fun applySnapshot(snapshot: String?): Boolean {
             if (snapshot == null || snapshot == lastSnapshot) return snapshot != null
             val json = JSONObject(snapshot)
@@ -365,6 +373,9 @@ class XHook : IXposedHookLoadPackage {
             filter = TimelineFilter(RuleEngine(settings, json.getString("cloud")), stats)
             enabled = settings.enabled
             blockPromoted = settings.blockPromoted
+            expandSpam = settings.autoExpandSpam
+            takeOverDownloads = settings.takeOverMediaDownloads
+            if (takeOverDownloads) startMediaOnce()
             nativeStatus = json.optBoolean("fluidCloud", false)
             focusStatus = !BuildConfig.FPA_COMPAT && json.optBoolean("focusNotification", false)
             hostConfig?.let { cache -> runCatching { cache.save(snapshot) }

@@ -21,7 +21,7 @@ import java.util.WeakHashMap
 import java.util.concurrent.Executors
 
 /** Native adapters discovered from behavior and signatures, without a version allowlist. */
-internal class MediaDownloadHook(private val context: Context, private val loader: ClassLoader) {
+internal class MediaDownloadHook(private val context: Context, private val loader: ClassLoader, private val enabled: () -> Boolean) {
     private val function1 = loader.loadClass("kotlin.jvm.functions.Function1")
     private val function0 = loader.loadClass("kotlin.jvm.functions.Function0")
     private val invoke1 = function1.getMethod("invoke", Any::class.java)
@@ -52,7 +52,8 @@ internal class MediaDownloadHook(private val context: Context, private val loade
             "toString" -> "XBlocker media action"
             "invoke" -> {
                 val value = args?.firstOrNull()
-                if (intercept(value)) {
+                if (!enabled() && value === ACTION) unit
+                else if (enabled() && intercept(value)) {
                     if (download(binding)) { runCatching { binding.dismiss?.invoke() }; unit }
                     else if (fallbackOnFailure) delegate(method, args)
                     else { toastNoMedia(); unit }
@@ -165,7 +166,7 @@ internal class MediaDownloadHook(private val context: Context, private val loade
             }
         }
         targets.profile?.let { profile ->
-            runCatching { ProfileMediaHook(context, loader, profile).install(); installed++ }
+            runCatching { ProfileMediaHook(context, loader, profile, enabled).install(); installed++ }
                 .onFailure {
                     logOnce(it)
                     XposedBridge.log("XBlocker.Profile: install skipped: ${it.javaClass.simpleName}")
@@ -257,12 +258,12 @@ internal class MediaDownloadHook(private val context: Context, private val loade
     private fun logOnce(error: Throwable) { if (!loggedError) { loggedError = true; XposedBridge.log("XBlocker.Media: menu skipped: ${error.javaClass.simpleName}") } }
     private fun hook(method: Method, action: (XC_MethodHook.MethodHookParam) -> Unit) {
         XposedBridge.hookMethod(method, object : XC_MethodHook() {
-            override fun beforeHookedMethod(p: MethodHookParam) { runCatching { action(p) }.onFailure(::logOnce) }
+            override fun beforeHookedMethod(p: MethodHookParam) { if (enabled()) runCatching { action(p) }.onFailure(::logOnce) }
         })
     }
     private fun hookAfter(method: Method, action: (XC_MethodHook.MethodHookParam) -> Unit) {
         XposedBridge.hookMethod(method, object : XC_MethodHook() {
-            override fun afterHookedMethod(p: MethodHookParam) { runCatching { action(p) }.onFailure(::logOnce) }
+            override fun afterHookedMethod(p: MethodHookParam) { if (enabled()) runCatching { action(p) }.onFailure(::logOnce) }
         })
     }
     private companion object { const val ACTION = "io.github.bileizhen.xblocker.DOWNLOAD_MEDIA" }

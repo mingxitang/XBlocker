@@ -98,6 +98,20 @@ internal fun LazyListScope.settingsItems(
     item {
         Card {
             SwitchPreference(
+                title = resources.getString(R.string.auto_expand_spam),
+                summary = resources.getString(R.string.auto_expand_spam_summary),
+                startAction = { SettingsIcon(Icons.Rounded.ChatBubble) },
+                checked = state.settings.autoExpandSpam,
+                onCheckedChange = { value -> vm.update { it.copy(autoExpandSpam = value) } },
+            )
+            SwitchPreference(
+                title = resources.getString(R.string.take_over_media_downloads),
+                summary = resources.getString(R.string.take_over_media_downloads_summary),
+                startAction = { SettingsIcon(Icons.Rounded.ContactPage) },
+                checked = state.settings.takeOverMediaDownloads,
+                onCheckedChange = { value -> vm.update { it.copy(takeOverMediaDownloads = value) } },
+            )
+            SwitchPreference(
                 title = resources.getString(R.string.filter_replies_only), summary = resources.getString(R.string.when_off_also_checks_home_and_search),
                 startAction = { SettingsIcon(Icons.Rounded.ChatBubble) },
                 checked = state.settings.onlyReplies,

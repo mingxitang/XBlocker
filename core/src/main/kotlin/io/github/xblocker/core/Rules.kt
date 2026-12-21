@@ -16,6 +16,8 @@ data class FilterSettings(
     val whitelist: Set<String> = emptySet(),
     val blockReposts: Boolean = false,
     val preserveProfileReposts: Boolean = true,
+    val autoExpandSpam: Boolean = true,
+    val takeOverMediaDownloads: Boolean = true,
     val blockKeywordTweets: Boolean = false,
 )
 

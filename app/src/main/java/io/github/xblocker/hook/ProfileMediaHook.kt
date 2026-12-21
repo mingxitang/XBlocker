@@ -51,14 +51,14 @@ internal object HostGraphQlClient {
         private set
     private val installed = AtomicBoolean(false)
 
-    fun install(loader: ClassLoader) {
+    fun install(loader: ClassLoader, enabled: () -> Boolean) {
         if (!installed.compareAndSet(false, true)) return
         runCatching {
             val requestClass = loader.loadClass("okhttp3.Request")
             val clientClass = loader.loadClass("okhttp3.OkHttpClient")
             XposedBridge.hookMethod(clientClass.getMethod("newCall", requestClass), object : XC_MethodHook() {
                 override fun beforeHookedMethod(p: MethodHookParam) {
-                    if (client != null) return
+                    if (client != null || !enabled()) return
                     runCatching {
                         val request = p.args[0]
                         val url = request.javaClass.getMethod("url").invoke(request) ?: return
@@ -82,6 +82,7 @@ internal class ProfileMediaHook(
     private val context: Context,
     private val loader: ClassLoader,
     private val targets: ProfileMediaTargets,
+    private val enabled: () -> Boolean,
 ) {
     private data class User(val id: String, val handle: String, val name: String?, val avatar: String?) {
         val folder get() = "$id(@$handle)"
@@ -156,13 +157,13 @@ internal class ProfileMediaHook(
     fun install() {
         check(buttonConstructor.parameterCount == 3) { "profile button shape changed" }
         check(buttonTypeValue != null) { "profile button type is not an enum" }
-        HostGraphQlClient.install(loader)
+        HostGraphQlClient.install(loader, enabled)
         // The phone row renders the pill list first and the follow button last, so the download
         // pill is emitted right after the follow button returns (still inside the row's Row).
         followMethod?.takeIf { followComposerIndex >= 0 }?.let { method ->
             XposedBridge.hookMethod(method, object : XC_MethodHook() {
                 override fun afterHookedMethod(p: MethodHookParam) {
-                    runCatching { emitAfterFollow(p) }.onFailure {
+                    if (enabled()) runCatching { emitAfterFollow(p) }.onFailure {
                         XposedBridge.log("XBlocker.Profile: trailing button skipped: ${it.javaClass.simpleName}: ${it.message?.take(120)}")
                     }
                 }
@@ -171,6 +172,7 @@ internal class ProfileMediaHook(
         rowMethods.forEach { rowMethod ->
             XposedBridge.hookMethod(rowMethod, object : XC_MethodHook() {
                 override fun beforeHookedMethod(p: MethodHookParam) {
+                    if (!enabled()) return
                     runCatching { decorate(p) }.onFailure {
                         XposedBridge.log("XBlocker.Profile: button skipped: ${it.javaClass.simpleName}: ${it.message?.take(120)}")
                     }
@@ -183,6 +185,7 @@ internal class ProfileMediaHook(
         menuModelClass?.declaredConstructors?.forEach { ctor ->
             XposedBridge.hookMethod(ctor, object : XC_MethodHook() {
                 override fun beforeHookedMethod(p: MethodHookParam) {
+                    if (!enabled()) return
                     runCatching { decorateMenu(p) }.onFailure {
                         XposedBridge.log("XBlocker.Profile: menu item skipped: ${it.javaClass.simpleName}: ${it.message?.take(120)}")
                     }
@@ -193,6 +196,7 @@ internal class ProfileMediaHook(
             val indices = method.parameterTypes.indices.filter { function1.isAssignableFrom(method.parameterTypes[it]) }
             XposedBridge.hookMethod(method, object : XC_MethodHook() {
                 override fun beforeHookedMethod(p: MethodHookParam) {
+                    if (!enabled()) return
                     runCatching {
                         for (index in indices) {
                             val original = p.args.getOrNull(index) ?: continue
@@ -411,6 +415,7 @@ internal class ProfileMediaHook(
     }
 
     private fun start(user: User, filter: MediaFilter = MediaFilter.ALL) {
+        if (!enabled()) return
         // A new request supersedes any run still waiting on the previous profile or a backoff;
         // the notification immediately switches to the profile the user just tapped.
         val runId = generation.incrementAndGet()

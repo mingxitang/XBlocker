@@ -228,6 +228,10 @@
     <string name="theme_colors_and_interface_effects">"Theme, colors and interface effects"</string>
     <string name="block_keyword_tweets">"Block tweets containing keywords"</string>
     <string name="block_keyword_tweets_summary">"Off by default. Also match regular post text and links against your rules, even in reply-only mode. The allowlist still applies."</string>
+    <string name="auto_expand_spam">Automatically expand probable spam</string>
+    <string name="auto_expand_spam_summary">Load replies folded as spam while browsing a thread. Your filters still apply.</string>
+    <string name="take_over_media_downloads">Take over media downloads</string>
+    <string name="take_over_media_downloads_summary">Use XBlocker for photos, videos and profile media. Turn off and reopen the menu to use the original X options.</string>
     <string name="filter_replies_only">"Filter replies only"</string>
     <string name="when_off_also_checks_home_and_search">"When off, also checks Home and Search. The next switch can extend text matching separately."</string>
     <string name="check_display_names_and_usernames">"Check display names and usernames"</string>

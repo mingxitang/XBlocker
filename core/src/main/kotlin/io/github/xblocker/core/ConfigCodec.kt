@@ -10,6 +10,8 @@ object ConfigCodec {
         put("blockPromoted", settings.blockPromoted); put("customRules", settings.customRules)
         put("blockReposts", settings.blockReposts)
         put("preserveProfileReposts", settings.preserveProfileReposts)
+        put("autoExpandSpam", settings.autoExpandSpam)
+        put("takeOverMediaDownloads", settings.takeOverMediaDownloads)
         put("blockKeywordTweets", settings.blockKeywordTweets)
         put("disabledCategories", JSONArray(settings.disabledCategories.toList()))
         put("whitelist", JSONArray(settings.whitelist.toList()))
@@ -22,6 +24,8 @@ object ConfigCodec {
         whitelist = strings(json.optJSONArray("whitelist")),
         blockReposts = json.optBoolean("blockReposts", false),
         preserveProfileReposts = json.optBoolean("preserveProfileReposts", true),
+        autoExpandSpam = json.optBoolean("autoExpandSpam", true),
+        takeOverMediaDownloads = json.optBoolean("takeOverMediaDownloads", true),
         blockKeywordTweets = json.optBoolean("blockKeywordTweets", false),
     )
     private fun strings(array: JSONArray?): Set<String> = if (array == null) emptySet() else
