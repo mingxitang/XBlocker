@@ -18,8 +18,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           cache-read-only: false
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager 'platforms;android-37' 'build-tools;35.0.0'
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: 'platforms;android-37.0 build-tools;35.0.0'
+      - run: |
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
       - run: bash gradlew :core:test :app:testDebugUnitTest :app:assembleRelease --continue
       - uses: actions/upload-artifact@v4
         with:
