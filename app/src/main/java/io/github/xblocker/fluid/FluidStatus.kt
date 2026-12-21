@@ -20,7 +20,7 @@ import io.github.xblocker.ui.MainActivity
 object FluidStatus {
     const val CAPSULE_ID = 42
     const val REPORT_TIMEOUT_MS = 12_000L
-    private const val MODULE_PACKAGE = "io.github.bileizhen.xblocker"
+    private const val MODULE_PACKAGE = "io.github.mingxitang.xblocker"
     private const val CAPSULE_CHANNEL = "fluid_status_promoted"
     private const val SPAM_COLOR = 0xFFE5484D.toInt()
     private const val KEPT_COLOR = 0xFF46A759.toInt()

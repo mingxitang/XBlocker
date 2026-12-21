@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * module's focus payload, are allowed; unrecognised signatures keep the OEM result.
  */
 internal object XiaomiFocusHook {
-    private const val MODULE_PACKAGE = "io.github.bileizhen.xblocker"
+    private const val MODULE_PACKAGE = "io.github.mingxitang.xblocker"
     // The live focus notification is published from X's process, so eligibility checks
     // see X's package; the payload's business id is what proves the request is ours.
     private const val X_PACKAGE = "com.twitter.android"

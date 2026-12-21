@@ -117,7 +117,7 @@ class Repository(context: Context) {
             if (focusNotification()) io.github.xblocker.fluid.FocusStatus.ensureChannels(appContext)
         }
     }
-    fun autoUpdate(): Boolean = !BuildConfig.FPA_COMPAT && prefs.getBoolean("autoUpdate", true)
+    fun autoUpdate(): Boolean = !BuildConfig.FPA_COMPAT && prefs.getBoolean("autoUpdate", false)
     fun setAutoUpdate(enabled: Boolean) { check(prefs.edit().putBoolean("autoUpdate", enabled).commit()); makeSharedPrefsReadable() }
     /** Update channel: 0 = stable only, 1 = include pre-releases. */
     fun updateChannel(): Int = prefs.getInt("updateChannel", 0).coerceIn(0, 1)

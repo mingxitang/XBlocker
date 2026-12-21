@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 internal object OplusFluidCloudHook {
     private const val TAG = "XBlocker.FluidCloud"
-    private const val MODULE_PACKAGE = "io.github.bileizhen.xblocker"
+    private const val MODULE_PACKAGE = "io.github.mingxitang.xblocker"
     private const val ASSISTANT_PERMISSION = "com.oplus.permission.safe.ASSISTANT"
     /** Holds frontBlackList and sibling RUS lists; obfuscated single-letter name per build. */
     private const val SEEDLING_STATE_CLASS = "com.oplus.systemui.plugins.seedling.state.g"

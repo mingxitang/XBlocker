@@ -40,13 +40,13 @@
         </receiver>
         <receiver android:name=".data.MarkerReceiver" android:exported="true">
             <intent-filter>
-                <action android:name="io.github.bileizhen.xblocker.MARKER" />
+                <action android:name="io.github.mingxitang.xblocker.MARKER" />
             </intent-filter>
         </receiver>
-        <provider android:name=".data.ModuleProvider" android:authorities="io.github.bileizhen.xblocker.bridge"
+        <provider android:name=".data.ModuleProvider" android:authorities="io.github.mingxitang.xblocker.bridge"
             android:exported="true" android:grantUriPermissions="true" />
         <!-- LSPosed pushes its libxposed service binder here so the app can query/request scope. -->
-        <provider android:name=".data.XposedServiceProvider" android:authorities="io.github.bileizhen.xblocker.XposedService"
+        <provider android:name=".data.XposedServiceProvider" android:authorities="io.github.mingxitang.xblocker.XposedService"
             android:exported="true" tools:ignore="ExportedContentProvider" />
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

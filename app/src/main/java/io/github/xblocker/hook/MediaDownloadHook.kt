@@ -43,7 +43,7 @@ internal class MediaDownloadHook(private val context: Context, private val loade
     private val trayBindings = Collections.synchronizedMap(WeakHashMap<Any, Binding>())
     private val trayProxies = Collections.synchronizedMap(WeakHashMap<Any, MutableMap<Any, Any>>())
     private inner class ActionHandler(val original: Any, val binding: Binding, val intercept: (Any?) -> Boolean,
-                                      val fallbackOnFailure: Boolean) : InvocationHandler {
+                                      val fallbackOnFailure: Boolean, val syntheticRow: Boolean) : InvocationHandler {
         private fun delegate(method: Method, args: Array<out Any?>?): Any? =
             if (method.parameterCount == 0) invoke0.invoke(original) else invoke1.invoke(original, args?.firstOrNull())
         override fun invoke(proxy: Any, method: Method, args: Array<out Any?>?): Any? = when (method.name) {
@@ -52,8 +52,10 @@ internal class MediaDownloadHook(private val context: Context, private val loade
             "toString" -> "XBlocker media action"
             "invoke" -> {
                 val value = args?.firstOrNull()
-                if (!enabled() && value === ACTION) unit
-                else if (enabled() && intercept(value)) {
+                if (!enabled()) {
+                    // Never pass a module-only row into the host after a live settings change.
+                    if (syntheticRow && intercept(value)) unit else delegate(method, args)
+                } else if (intercept(value)) {
                     if (download(binding)) { runCatching { binding.dismiss?.invoke() }; unit }
                     else if (fallbackOnFailure) delegate(method, args)
                     else { toastNoMedia(); unit }
@@ -160,7 +162,7 @@ internal class MediaDownloadHook(private val context: Context, private val loade
                 if (items.any { runCatching { idField.get(it) == ACTION }.getOrDefault(false) }) return@installOne
                 val item = constructor.newInstance(ACTION, icon, label(binding.video), "Download/X/", null, 0x70)
                 val updated = toImmutable.invoke(null, listOf(item) + items)
-                val callback = wrap(original, binding) { value -> idField.declaringClass.isInstance(value) && idField.get(value) == ACTION }
+                val callback = wrap(original, binding, syntheticRow = true) { value -> idField.declaringClass.isInstance(value) && idField.get(value) == ACTION }
                 p.args[0] = updated
                 p.args[1] = callback
             }
@@ -192,9 +194,9 @@ internal class MediaDownloadHook(private val context: Context, private val loade
     private fun unwrap(value: Any): Any = if (isOwnProxy(value)) (Proxy.getInvocationHandler(value) as ActionHandler).original else value
     private fun isOwnProxy(value: Any) = Proxy.isProxyClass(value.javaClass) && Proxy.getInvocationHandler(value) is MediaDownloadHook.ActionHandler
     private fun wrap(original: Any, binding: Binding, zeroArgs: Boolean = false,
-                     fallbackOnFailure: Boolean = false, intercept: (Any?) -> Boolean = { false }): Any =
+                     fallbackOnFailure: Boolean = false, syntheticRow: Boolean = false, intercept: (Any?) -> Boolean = { false }): Any =
         Proxy.newProxyInstance(loader, arrayOf(if (zeroArgs) function0 else function1),
-            ActionHandler(original, binding, intercept, fallbackOnFailure))
+            ActionHandler(original, binding, intercept, fallbackOnFailure, syntheticRow))
     private fun bindingOf(callback: Any, depth: Int): Binding? {
         if (isOwnProxy(callback)) return (Proxy.getInvocationHandler(callback) as ActionHandler).binding
         if (depth >= 3) return null
@@ -230,7 +232,7 @@ internal class MediaDownloadHook(private val context: Context, private val loade
             user?.handle ?: "null"} source=${if (fromViewer != null) "viewer" else if (user != null) "profile" else "none"}")
         val folder = user?.let { "${it.id}(@${it.handle})" }
         worker.execute {
-            val result = runCatching { context.contentResolver.call(Uri.parse("content://io.github.bileizhen.xblocker.bridge"), "downloadMedia", null,
+            val result = runCatching { context.contentResolver.call(Uri.parse("content://io.github.mingxitang.xblocker.bridge"), "downloadMedia", null,
                 Bundle().apply {
                     putString("url", media.url); putString("mediaId", media.mediaId)
                     putString("tweetId", media.tweetId); putString("type", media.type)
@@ -266,5 +268,5 @@ internal class MediaDownloadHook(private val context: Context, private val loade
             override fun afterHookedMethod(p: MethodHookParam) { if (enabled()) runCatching { action(p) }.onFailure(::logOnce) }
         })
     }
-    private companion object { const val ACTION = "io.github.bileizhen.xblocker.DOWNLOAD_MEDIA" }
+    private companion object { const val ACTION = "io.github.mingxitang.xblocker.DOWNLOAD_MEDIA" }
 }

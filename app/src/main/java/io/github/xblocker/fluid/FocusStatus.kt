@@ -17,7 +17,7 @@ import io.github.xblocker.ui.MainActivity
 object FocusStatus {
     const val NOTIFICATION_ID = 43
     private const val CHANNEL_ID = "focus_status"
-    private const val MODULE_PACKAGE = "io.github.bileizhen.xblocker"
+    private const val MODULE_PACKAGE = "io.github.mingxitang.xblocker"
 
     fun ensureChannels(context: Context) {
         val text = NotificationText.from(context)

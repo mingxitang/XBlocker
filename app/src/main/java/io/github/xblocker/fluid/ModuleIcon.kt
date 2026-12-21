@@ -16,7 +16,7 @@ import org.xmlpull.v1.XmlPullParser
  * vector is inflated from an embedded copy instead of degrading to a framework glyph.
  */
 internal object ModuleIcon {
-    private const val MODULE_PACKAGE = "io.github.bileizhen.xblocker"
+    private const val MODULE_PACKAGE = "io.github.mingxitang.xblocker"
     // Mirrors res/drawable/ic_notification.xml; keep both in sync.
     private const val VECTOR = """<vector xmlns:android="http://schemas.android.com/apk/res/android"
         android:width="24dp" android:height="24dp"

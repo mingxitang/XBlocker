@@ -37,7 +37,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
-private const val MODULE_PACKAGE = "io.github.bileizhen.xblocker"
+private const val MODULE_PACKAGE = "io.github.mingxitang.xblocker"
 private const val MODULE_ACTIVITY = "io.github.xblocker.ui.MainActivity"
 private const val MEDIA_CHANNEL = "xblocker_profile_media"
 private const val MEDIA_NOTIFICATION_ID = 0x58425331
@@ -107,7 +107,7 @@ internal class ProfileMediaHook(
     }
     private val main = Handler(Looper.getMainLooper())
     private val generation = AtomicInteger()
-    private val bridge = Uri.parse("content://io.github.bileizhen.xblocker.bridge")
+    private val bridge = Uri.parse("content://io.github.mingxitang.xblocker.bridge")
     private val rowMethods = targets.rows.map { DexMethod(it).getMethodInstance(loader) }
     private val buttonConstructor = DexMethod(targets.buttonConstructor).getConstructorInstance(loader)
     private val buttonType = buttonConstructor.parameterTypes[0]

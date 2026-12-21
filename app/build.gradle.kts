@@ -11,14 +11,14 @@ android {
     namespace = "io.github.xblocker"
     compileSdk = 37
     defaultConfig {
-        applicationId = "io.github.bileizhen.xblocker"
+        applicationId = "io.github.mingxitang.xblocker"
         minSdk = 28
         targetSdk = 36
         versionCode = 25
         versionName = "0.3.6-fork.1"
         buildConfigField("boolean", "FPA_COMPAT", fpaCompat.toString())
         manifestPlaceholders["xposedMinVersion"] = if (fpaCompat) "82" else "93"
-        manifestPlaceholders["moduleLabel"] = if (fpaCompat) "XBlocker FPA" else "@string/app_name"
+        manifestPlaceholders["moduleLabel"] = if (fpaCompat) "XBlocker FPA" else "XBlocker Fork"
         if (fpaCompat) versionNameSuffix = "-fpa.1"
         // The LSPosed repository requires a no-domain package to use the GitHub username.
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
