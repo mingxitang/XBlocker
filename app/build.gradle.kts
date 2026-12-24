@@ -14,8 +14,8 @@ android {
         applicationId = "io.github.mingxitang.xblocker"
         minSdk = 28
         targetSdk = 36
-        versionCode = 25
-        versionName = "0.3.6-fork.1"
+        versionCode = 26
+        versionName = "0.3.7-fork.1"
         buildConfigField("boolean", "FPA_COMPAT", fpaCompat.toString())
         manifestPlaceholders["xposedMinVersion"] = if (fpaCompat) "82" else "93"
         manifestPlaceholders["moduleLabel"] = if (fpaCompat) "XBlocker FPA" else "XBlocker Fork"

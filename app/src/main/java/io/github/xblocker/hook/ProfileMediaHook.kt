@@ -83,6 +83,8 @@ internal class ProfileMediaHook(
     private val loader: ClassLoader,
     private val targets: ProfileMediaTargets,
     private val enabled: () -> Boolean,
+    private val fallbackIcon: Any? = null,
+    private val onBatchQueued: (() -> Unit)? = null,
 ) {
     private data class User(val id: String, val handle: String, val name: String?, val avatar: String?) {
         val folder get() = "$id(@$handle)"
@@ -138,7 +140,7 @@ internal class ProfileMediaHook(
         menuItemConstructor?.parameterTypes?.getOrNull(1)?.let { iconType -> fieldsOf(type).firstOrNull { it.type == iconType } }
     }
     private val menuIconValue: Any? by lazy {
-        targets.menuIcon?.let { runCatching { DexField(it).getFieldInstance(loader).get(null) }.getOrNull() }
+        targets.menuIcon?.let { runCatching { DexField(it).getFieldInstance(loader).get(null) }.getOrNull() } ?: fallbackIcon
     }
     @Volatile private var profileUser: User? = null
     private val photosMarker by lazy { createMarker("XBlocker download photos") }
@@ -322,8 +324,13 @@ internal class ProfileMediaHook(
         val icon = menuIconValue ?: p.args.filterNotNull().filter { itemClass.isInstance(it) }
             .mapNotNull { item -> menuIconField?.let { field -> runCatching { field.get(item) }.getOrNull() } }
             .firstOrNull()
-        val photos = ctor.newInstance(labelPhotos(), icon, photosMarker, null)
-        val videos = ctor.newInstance(labelVideos(), icon, videosMarker, null)
+        fun createMenuItem(title: String, marker: Any): Any = if (ctor.parameterCount == 6) {
+            ctor.newInstance(title, icon, marker, null, null, 0x18)
+        } else {
+            ctor.newInstance(title, icon, marker, null)
+        }
+        val photos = createMenuItem(labelPhotos(), photosMarker)
+        val videos = createMenuItem(labelVideos(), videosMarker)
         menuActions[photosMarker] = { user -> start(user, MediaFilter.PHOTOS) }
         menuActions[videosMarker] = { user -> start(user, MediaFilter.VIDEOS) }
         val target = ArrayList<Any?>(original.size + 2)
@@ -398,7 +405,8 @@ internal class ProfileMediaHook(
                 text.startsWith(candidate, position) && text.startsWith(", verifiedType=", position + candidate.length)
             } ?: text.substring(position).substringBefore(", verifiedType=", "").takeIf { it != "null" }
         }?.takeIf { it.isNotBlank() && it.length <= 64 && it.none { c -> c.isISOControl() } }
-        val avatar = text.substringAfter(", profileImageUrl=", "").substringBefore(", isProtected=", "")
+        val avatar = text.substringAfter(", profileImageUrl=", "")
+            .substringBefore(", ").substringBefore(")")
             .takeIf { it.startsWith("https://pbs.twimg.com/profile_images/") && it.length <= 512 }
         return User(id, handle, name, avatar)
     }
@@ -462,9 +470,9 @@ internal class ProfileMediaHook(
                     queued == 0 && skipped > 0 ->
                         if (chinese()) "这 $skipped 个媒体已经下载过了" else "All $skipped media were already downloaded"
                     queued == 0 -> if (chinese()) "没有找到可下载的媒体" else "No downloadable media found"
-                    else -> if (chinese()) "已加入 $queued 个下载到 Download/X/${user.folder}/" +
+                    else -> if (chinese()) "已加入 $queued 个下载到 DCIM/X/${user.folder}/" +
                         (if (skipped > 0) "，跳过 $skipped 个" else "")
-                    else "Queued $queued downloads to Download/X/${user.folder}/" +
+                    else "Queued $queued downloads to DCIM/X/${user.folder}/" +
                         (if (skipped > 0) ", skipped $skipped" else "")
                 }
                 toast(message)
@@ -590,6 +598,7 @@ internal class ProfileMediaHook(
                 rejected += result.getInt("skipped", 0)
             }
         }
+        if (queued > 0) onBatchQueued?.invoke()
         return queued to rejected
     }
 
